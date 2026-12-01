@@ -1,0 +1,26 @@
+name: Tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pip check
+      - run: python app/manage.py check
+      - run: python app/manage.py makemigrations --check --dry-run
+      - run: pytest -m 'not e2e' --cov=website --cov=streams --cov-report=term-missing
+      - run: python -m playwright install --with-deps chromium
+      - run: pytest -m e2e --browser chromium --tracing retain-on-failure --screenshot only-on-failure
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: browser-test-results
+          path: test-results/

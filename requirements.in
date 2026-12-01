@@ -1,0 +1,9 @@
+# Direct runtime dependencies. Regenerate requirements.txt with pip-compile.
+coderedcms==6.0.0
+Django>=5.2,<5.3
+wagtail>=7.0,<7.1
+wagtailmedia==0.19.1
+dj-database-url>=3.1,<4
+gunicorn>=27,<28
+whitenoise>=6.12,<7
+psycopg[binary]>=3.2,<4

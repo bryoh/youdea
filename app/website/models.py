@@ -1,10 +1,10 @@
 """
-Createable pages used in CodeRed CMS.
+Creatable pages used in CodeRed CMS.
 """
 from modelcluster.fields import ParentalKey
 from wagtail.search import index
-from wagtail.core.fields import StreamField
-from wagtail.admin.edit_handlers import StreamFieldPanel
+from wagtail.fields import StreamField
+from wagtail.admin.panels import FieldPanel
 from coderedcms.forms import CoderedFormField
 from coderedcms.models import CoderedArticlePage, CoderedArticleIndexPage, CoderedEmail, CoderedFormPage, CoderedWebPage, CoderedPage
 from coderedcms.blocks import LAYOUT_STREAMBLOCKS, CONTENT_STREAMBLOCKS
@@ -24,10 +24,8 @@ class ArticlePage(CoderedArticlePage):
     parent_page_types = ['website.ArticleIndexPage']
 
     template = 'coderedcms/pages/article_page.html'
-    amp_template = 'coderedcms/pages/article_page.amp.html'
     search_template = 'coderedcms/pages/article_page.search.html'
-    CONTENT_STREAMBLOCKS += [('episode', blocks.EpisodeBlock())]
-    body = StreamField(CONTENT_STREAMBLOCKS, null=True, blank=True)
+    body = StreamField(CONTENT_STREAMBLOCKS + [('episode', blocks.EpisodeBlock())], null=True, blank=True)
 
 
 class ArticleIndexPage(CoderedArticleIndexPage):
@@ -40,11 +38,12 @@ class ArticleIndexPage(CoderedArticleIndexPage):
 
     # Override to specify custom index ordering choice/default.
     index_query_pagemodel = 'website.ArticlePage'
+    # Use an ordering supported by the shared CoderedPage database field.
+    index_order_by_default = '-first_published_at'
 
     # Only allow ArticlePages beneath this page.
     subpage_types = ['website.ArticlePage']
-    LAYOUT_STREAMBLOCKS += [('episode', blocks.EpisodeBlock())]
-    body = StreamField(LAYOUT_STREAMBLOCKS, null=True, blank=True)
+    body = StreamField(LAYOUT_STREAMBLOCKS + [('episode', blocks.EpisodeBlock())], null=True, blank=True)
 
     template = 'coderedcms/pages/article_index_page.html'
 
@@ -88,12 +87,11 @@ class WebPage(CoderedWebPage):
     class Meta:
         verbose_name = 'Web Page'
 
-    LAYOUT_STREAMBLOCKS += [('episode', blocks.EpisodeBlock())]
     template = 'coderedcms/pages/web_page.html'
-    body = StreamField(LAYOUT_STREAMBLOCKS, null=True, blank=True)
+    body = StreamField(LAYOUT_STREAMBLOCKS + [('episode', blocks.EpisodeBlock())], null=True, blank=True)
 
     # Search fields
     search_fields = CoderedPage.search_fields + [index.SearchField('body')]
 
     # Panels
-    body_content_panels = [StreamFieldPanel('body')]
+    body_content_panels = [FieldPanel('body')]

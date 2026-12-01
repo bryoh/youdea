@@ -1,0 +1,5 @@
+[run]
+# Historical StreamField migrations contain very large generated block maps.
+# Measure maintained application code rather than generated migration code.
+omit =
+    */migrations/*

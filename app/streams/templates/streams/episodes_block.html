@@ -1,34 +1,27 @@
-{% block content %}
-
-<div class="container">
-    <div class="row">
-        <span id="npAction">Paused ...</span>
-        <span id='npTitle'></span>
-    </div>
-    <div class="row">
-        <div class='col'><audio id='audio' preload controls>Your browser does not support HTML5 Audio! 😢</audio></div>
-    </div>
-    <div class="row">
-        <table class="table table-hover">
-          <thead>
-                <tr>
-                   <th scope="col">Episode</th>
-                   <th scope="col">Date</th>
-                   <th scope="col">Title</th>
-                   <th scope="col">Duration</th>
-                </tr>
-          </thead>
-          <tbody id='playlist'>
-                    {% for episode in self.episodes %}          
-                    <tr class="clickable-row" data-href="{{episode.showmedia.file.url}}">
-                           <th scope="row">{{episode.showno}}</th>
-                           <td>{{episode.showdate}}</td>
-                           <td>{{episode.showmedia.title}}</td>
-                           <td>{{episode.showmedia.duration }}</td>
-                    </tr>
-                    {% endfor %}
-          </tbody>
-        </table>
-    </div>
-</div>
-{% endblock %}
+{% load wagtailcore_tags %}
+<section class="container episode-player my-4" data-episode-player aria-label="Podcast episodes">
+  <p class="episode-status" data-status aria-live="polite">Choose an episode</p>
+  <audio controls preload="none" aria-label="Episode audio">Your browser does not support HTML5 audio.</audio>
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead>
+        <tr><th scope="col">Episode</th><th scope="col">Date</th><th scope="col">Title</th><th scope="col">Duration</th><th scope="col">Notes</th></tr>
+      </thead>
+      <tbody>
+        {% for episode in self.episodes %}
+          {% if episode.showmedia %}
+          <tr>
+            <th scope="row">{{ episode.showno|floatformat:"-1" }}</th>
+            <td>{{ episode.showdate|date:"j M Y" }}</td>
+            <td><button type="button" class="btn btn-link text-start" data-episode-src="{{ episode.showmedia.file.url }}" aria-pressed="false">{{ episode.showmedia.title }}</button></td>
+            <td>{{ episode.showmedia.duration }}</td>
+            <td>{% if episode.shownotes %}<a href="{% pageurl episode.shownotes %}">Show notes</a>{% endif %}</td>
+          </tr>
+          {% endif %}
+        {% empty %}
+          <tr><td colspan="5">No episodes yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>

@@ -1,0 +1,4 @@
+/* Project styles. Bootstrap and the CRX theme are supplied by the CMS. */
+.episode-player audio { width: 100%; }
+.episode-player .episode-status { min-height: 1.5em; }
+.episode-player .episode-title { font-weight: 600; }

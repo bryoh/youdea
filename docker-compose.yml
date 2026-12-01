@@ -1,32 +1,10 @@
-version: '3.7'
 services:
   app:
-    build: . 
-    command: 'gunicorn app.wsgi:application --timeout 300 --workers 3 --reload --bind 0.0.0.0:8000'
+    build: .
+    command: python manage.py runserver 0.0.0.0:8000
     ports:
-      - 8000:8000
-    environment:
-      - DEBUG=true
-      - STATIC_URL=/tmp/
-      - DBNAME=postgres
-      - DBUSER=postgres
-      - DBPASS=changeme
-      - DBHOST=db
-      - DBPORT=5432  
-      - DBENGINE=django.db.backends.postgresql  
-    depends_on:
-      - db
+      - "127.0.0.1:8000:8000"
     volumes:
-      - ./app:/app/
-  db:
-    image: postgres
+      - ./app:/app
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
-      PGDATA: /data/postgres
-    volumes:
-       - postgres:/data/postgres
-    ports:
-      - "6432:5432"
-volumes:
-    postgres:
+      DJANGO_SETTINGS_MODULE: app.settings.dev

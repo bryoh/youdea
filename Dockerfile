@@ -1,17 +1,15 @@
-# Use an official Python runtime as a parent image
-FROM python:3.8
-LABEL maintainer="brianbryo@gmail.com"
+FROM python:3.12-slim
+LABEL maintainer="bryoh@users.noreply.github.com"
 
-# Set environment varibles
-ENV PYTHONUNBUFFERED 1
-ENV DJANGO_ENV dev
-
-COPY ./requirements.txt /app/requirements.txt
-RUN pip install --upgrade pip
-RUN pip install -r /app/requirements.txt
-
-COPY ./app /app/
-
-EXPOSE 8000
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
 WORKDIR /app
-CMD exec gunicorn app.wsgi:application --bind 0.0.0.0:8000 --workers 3 --reload
+COPY requirements.txt /tmp/requirements.txt
+RUN pip install -r /tmp/requirements.txt
+RUN useradd --create-home --uid 1000 youdea && chown youdea:youdea /app
+COPY --chown=youdea:youdea app/ /app/
+USER youdea
+EXPOSE 8000
+ENTRYPOINT ["sh", "/app/on-container-start.sh"]
+CMD ["gunicorn", "app.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "2"]

@@ -1,25 +1,18 @@
-from wagtail.core import blocks
-from wagtailmedia.edit_handlers import MediaChooserPanel
-
-from wagtail.images.blocks import ImageChooserBlock
-from wagtailmedia.blocks import AbstractMediaChooserBlock
+from wagtail import blocks
+from wagtailmedia.blocks import AudioChooserBlock
 
 
 class EpisodeBlock(blocks.StructBlock):
-    """Episode Block with title media"""
+    """A playlist of uploaded episodes, retaining existing StreamField keys."""
 
-    episodes = blocks.ListBlock(
-        blocks.StructBlock(
-            [
-                ("showno", blocks.FloatBlock(required=True, help_text="Track Number")),
-                ("showmedia", AbstractMediaChooserBlock(required=True, help_text="Upload/Choose audio file")),
-                ("showdate", blocks.DateBlock(required=False, help_text="Upload date")),
-                ("shownotes", blocks.PageChooserBlock(required=False, help_text='Choose Shownotespage')),
-            ]
-        )
-    )
+    episodes = blocks.ListBlock(blocks.StructBlock([
+        ('showno', blocks.FloatBlock(required=True, help_text='Track Number')),
+        ('showmedia', AudioChooserBlock(required=True, help_text='Upload/Choose audio file')),
+        ('showdate', blocks.DateBlock(required=False, help_text='Upload date')),
+        ('shownotes', blocks.PageChooserBlock(required=False, help_text='Choose shownotes page')),
+    ]))
 
-    class Meta:  # noqa
-        template = "streams/episodes_block.html"
-        icon = "placeholder"
-        label = "Pocast Episode"
+    class Meta:
+        template = 'streams/episodes_block.html'
+        icon = 'media'
+        label = 'Podcast Episode'

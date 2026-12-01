@@ -2,7 +2,6 @@
 # -*- coding: utf-8 -*-
 from __future__ import unicode_literals
 
-from django import VERSION as DJANGO_VERSION
 from django.db import migrations
 
 
@@ -22,7 +21,16 @@ def initial_data(apps, schema_editor):
     # and replace it with a more useful page type.
     curr_homepage = Page.objects.filter(slug='home').delete()
 
+    # New Wagtail versions require a locale. Keep this migration replayable
+    # with both the original and the upgraded historical model state.
+    page_options = {}
+    if any(field.name == 'locale' for field in Page._meta.fields):
+        Locale = apps.get_model('wagtailcore.Locale')
+        locale, _ = Locale.objects.get_or_create(language_code='en-gb')
+        page_options['locale_id'] = locale.pk
+
     homepage = WebPage.objects.create(
+        **page_options,
         title = "Home",
         slug='home',
         custom_template='coderedcms/pages/home_page.html',

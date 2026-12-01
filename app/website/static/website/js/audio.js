@@ -1,51 +1,33 @@
-'use strict'
-var supportsAudio = !! document.createElement('audio').canPlayType;
-if (supportsAudio) {
-    var player = new Plyr('#audio', { 
-        controls: [
-            'rewind',
-            'play',
-            'progress',
-            'current-time',
-            'duration',
-            'fast-forward',
-            'download',
-        ]
-    });
-    $( document ).ready(function() {
-        console.log( "ready!" );
-        $('.clickable-row')[0].click();
-    });
-    var currentTrack = 0,
-        playing = false,
-        npAction = $('#npAction'),
-        npTitle = $('#npTitle'),
-        audio = $('#audio').on('play', function() {
-            playing = true;
-            var current_song = $('.clickable-row.table-active td')[1];
-            npAction.text(current_song.textContent);
-        }).on('pause', function() {
-            playing = false;
-            npAction.text('Paused...')
-        }).on('ended', function() {
-            playing = false;
-            npAction.text('Paused...')
-        }).get(0),
-        row = $('.clickable-row').click(function (){
-            $('.clickable-row.table-active').removeClass('table-active')
-            var fileurl = $(this).attr('data-href');
-            $(this).addClass('table-active');
-            audio.src = fileurl; 
-            //alert(fileurl);
-            player.on('loadedmetadata', function() {
-                $('a[data-plyr="download"]').attr('href', fileurl);
+'use strict';
+
+// Each playlist owns its player. Pages without playlists need no setup.
+document.querySelectorAll('[data-episode-player]').forEach((playlist) => {
+    const audio = playlist.querySelector('audio');
+    const status = playlist.querySelector('[data-status]');
+    const buttons = playlist.querySelectorAll('[data-episode-src]');
+    let selected = null;
+    if (!audio || !status) return;
+
+    const title = () => selected ? selected.textContent.trim() : '';
+    audio.addEventListener('play', () => { status.textContent = `Playing: ${title()}`; });
+    audio.addEventListener('pause', () => { status.textContent = `Paused: ${title()}`; });
+    audio.addEventListener('ended', () => { status.textContent = `Finished: ${title()}`; });
+    audio.addEventListener('error', () => { status.textContent = `Unable to load: ${title()}`; });
+
+    buttons.forEach((button) => {
+        button.addEventListener('click', () => {
+            selected = button;
+            buttons.forEach((item) => {
+                const active = item === button;
+                item.setAttribute('aria-pressed', String(active));
+                item.closest('tr').classList.toggle('table-active', active);
             });
-            audio.play();
-        })
-
-
-} else {
-    // no audio suppport
-    var noSupport = 'No support'
-}
-
+            audio.src = button.dataset.episodeSrc;
+            status.textContent = `Loading: ${title()}`;
+            const playback = audio.play();
+            if (playback) playback.catch(() => {
+                status.textContent = `Unable to play: ${title()}. Try the audio controls.`;
+            });
+        });
+    });
+});
